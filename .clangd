@@ -1,0 +1,14 @@
+CompileFlags:
+  Remove: [-f*, -m*]
+
+  # Fixes a bug in ESP-IDF 6.1 that causes clangd to fail to find the built-in headers.
+  # See https://github.com/espressif/idf-eclipse-plugin/issues/1510
+  BuiltinHeaders: QueryDriver
+  CompilationDatabase: build
+
+# FreeRTOS headers require FreeRTOS.h to be included even if it is not used directly,
+# which triggers a clangd warning. This is a workaround to suppress the warning.
+Diagnostics:
+  Includes:
+    IgnoreHeader:
+      - FreeRTOS\.h

@@ -9,5 +9,11 @@ insert_final_newline = true
 tab_width = 4
 trim_trailing_whitespace = true
 
-[.clangd]
+[{*.yaml,*.yml,.clangd,.clang-format,.clang-tidy}]
 indent_size = 2
+
+[{Makefile,*.make,*.mak,*.mk}]
+indent_style = tab
+
+[{*.go}]
+indent_style = tab

@@ -12,3 +12,31 @@ Diagnostics:
   Includes:
     IgnoreHeader:
       - FreeRTOS\.h
+
+  Suppress: pp_including_mainfile_in_preamble
+
+  ClangTidy:
+    Add:
+      - bugprone-*
+      - readability-identifier-naming
+
+    Remove:
+      - bugprone-easily-swappable-parameters
+
+    CheckOptions:
+      readability-identifier-naming.TypedefCase: CamelCase
+      readability-identifier-naming.StructCase: CamelCase
+      readability-identifier-naming.UnionCase: CamelCase
+      readability-identifier-naming.EnumCase: CamelCase
+      readability-identifier-naming.EnumConstantCase: CamelCase
+
+      readability-identifier-naming.FunctionCase: camelBack
+
+      readability-identifier-naming.VariableCase: camelBack
+      readability-identifier-naming.MemberCase: camelBack
+      readability-identifier-naming.ParameterCase: camelBack
+
+      readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
+
+      readability-identifier-naming.VariableIgnoredRegexp: '^_'
+      readability-identifier-naming.FunctionIgnoredRegexp: 'app_main'

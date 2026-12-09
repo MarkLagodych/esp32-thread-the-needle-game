@@ -78,14 +78,17 @@ IncludeCategories:
     # Implicit priority of 0 is reserved for the main ("quoted") header
 
     # Project headers
-    -   Regex: '^<src/'
-        Priority: 30
+    - Regex: '^<src/'
+      Priority: 30
 
     # Standard headers
-    -   Regex: '^<[a-z]+>'
-        Priority: 100
-        CaseSensitive: true
+    - Regex: '^<[a-z]+>'
+      Priority: 100
+      CaseSensitive: true
+
+    - Regex: 'FreeRTOS\.h'
+      Priority: 10
 
     # Dependencies
-    -   Regex: '^.*'
-        Priority: 90
+    - Regex: '^.*'
+      Priority: 90

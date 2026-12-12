@@ -2,19 +2,21 @@
 
 #include <stdlib.h>
 
-fixed constexpr vx = FIXED(2, 500); // 2.5 px/s
 
-fixed constexpr max_friction = 5 * fixed_one;
-fixed constexpr max_acceleration = 20 * fixed_one;
+fixed constexpr vx = FIXED(7, 500); // 7.5 px/s
+
+fixed constexpr max_acceleration = 50 * fixed_one;
 
 int constexpr max_hole_position = ttn_height_sprites - ttn_hole_size;
+
+int constexpr initial_hero_x = 0;
+int constexpr initial_hero_y = ttn_height / 2 - ttn_sprite_size / 2;
+
+int constexpr joystick_deadzone = FIXED(0, 100); // 0.1
 
 
 void ttn_game_init(struct ttn_game *game)
 {
-    int constexpr initial_hero_x = 0; //-ttn_sprite_size;
-    int constexpr initial_hero_y = ttn_height / 2 - ttn_sprite_size / 2;
-
     *game = (struct ttn_game) {
         .hole_positions = {
             rand() % max_hole_position,
@@ -38,35 +40,17 @@ void ttn_game_init(struct ttn_game *game)
 }
 
 
-static fixed get_acceleration(fixed joystick_value)
+static void move_hero(struct ttn_game *game, fixed joystick_value)
 {
-    fixed joystick_normalized = joystick_value - fixed_half;
-
-    fixed a = mulx(joystick_normalized, max_acceleration);
-
-    if (abs(a) < max_friction)
+    if (abs(joystick_value) > joystick_deadzone)
     {
-        a = 0;
+        fixed a = mulx(joystick_value, max_acceleration);
+        game->hero_vy += mulx(a, ttn_time_step);
     }
     else
     {
-        fixed friction = max_friction;
-        if (a < 0)
-        {
-            friction = -friction;
-        }
-
-        a -= friction;
+        game->hero_vy = 0;
     }
-
-    return a;
-}
-
-
-static void move_hero(struct ttn_game *game, fixed joystick_value)
-{
-    fixed a = get_acceleration(joystick_value);
-    game->hero_vy += mulx(a, ttn_time_step);
 
     fixed dx = mulx(game->hero_vx, ttn_time_step);
     fixed dy = mulx(game->hero_vy, ttn_time_step);

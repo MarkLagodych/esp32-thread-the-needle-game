@@ -8,6 +8,7 @@
     22.10 fixed-point number.
 
     Can be added/subtracted/negated with normal `+`/`-` operators.
+    Can be multipled by normal `int`s with normal `*` operator.
     Requires functions like `mulx()`/`floorx()` for other operations.
 */
 typedef int fixed;

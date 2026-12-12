@@ -40,5 +40,7 @@ fixed ttn_joystick_read(void)
     ESP_ERROR_CHECK(adc_oneshot_read(joystick_adc, adc_channel, &adc_value));
 
     static_assert(adc_bit_width - 2 == fixed_fraction_bits);
-    return adc_value >> 2;
+    fixed value_normalized = adc_value >> 2;
+
+    return 2 * value_normalized - fixed_one;
 }

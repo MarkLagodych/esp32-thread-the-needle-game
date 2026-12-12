@@ -22,17 +22,11 @@ int constexpr fixed_quarter = 1 << (fixed_fraction_bits - 2);
 /**
     WHOLE must be positive.
     DECIMAL_FRACTION must be in the range [0, 1000).
-*/
-#define FIXED_POSITIVE(WHOLE, DECIMAL_FRACTION) \
-    (((WHOLE) << fixed_fraction_bits) | ((DECIMAL_FRACTION) * (1 << fixed_fraction_bits) / 1000))
 
-/**
-    WHOLE's sign is preserved.
-    DECIMAL_FRACTION must be in the range [0, 1000).
+    To get a negative fixed-point number, negate the result of this macro.
 */
 #define FIXED(WHOLE, DECIMAL_FRACTION) \
-    ((WHOLE) < 0 ? -FIXED_POSITIVE(-(WHOLE), (DECIMAL_FRACTION)) \
-                 : FIXED_POSITIVE((WHOLE), (DECIMAL_FRACTION)))
+    (((WHOLE) << fixed_fraction_bits) | ((DECIMAL_FRACTION) * (1 << fixed_fraction_bits) / 1000))
 
 static inline fixed itox(int x)
 {

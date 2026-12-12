@@ -2,17 +2,17 @@
 
 #include <stdlib.h>
 
-fixed constexpr vx = FIXED(0, 500); // 0.5 px/step
+fixed constexpr vx = FIXED(2, 500); // 2.5 px/s
 
-fixed constexpr max_friction = fixed_one;
-fixed constexpr max_acceleration = 5 * fixed_one;
+fixed constexpr max_friction = 5 * fixed_one;
+fixed constexpr max_acceleration = 20 * fixed_one;
 
 int constexpr max_hole_position = ttn_height_sprites - ttn_hole_size;
 
 
 void ttn_game_init(struct ttn_game *game)
 {
-    int constexpr initial_hero_x = -ttn_sprite_size;
+    int constexpr initial_hero_x = 0; //-ttn_sprite_size;
     int constexpr initial_hero_y = ttn_height / 2 - ttn_sprite_size / 2;
 
     *game = (struct ttn_game) {
@@ -22,6 +22,9 @@ void ttn_game_init(struct ttn_game *game)
             rand() % max_hole_position,
             rand() % max_hole_position,
         },
+
+        .real_hero_x = itox(initial_hero_x),
+        .real_hero_y = itox(initial_hero_y),
 
         .hero_x = initial_hero_x,
         .hero_y = initial_hero_y,
@@ -37,7 +40,9 @@ void ttn_game_init(struct ttn_game *game)
 
 static fixed get_acceleration(fixed joystick_value)
 {
-    fixed a = mulx(joystick_value, max_acceleration);
+    fixed joystick_normalized = joystick_value - fixed_half;
+
+    fixed a = mulx(joystick_normalized, max_acceleration);
 
     if (abs(a) < max_friction)
     {
@@ -63,8 +68,14 @@ static void move_hero(struct ttn_game *game, fixed joystick_value)
     fixed a = get_acceleration(joystick_value);
     game->hero_vy += mulx(a, ttn_time_step);
 
-    game->hero_x += roundx(mulx(game->hero_vx, ttn_time_step));
-    game->hero_y += roundx(mulx(game->hero_vy, ttn_time_step));
+    fixed dx = mulx(game->hero_vx, ttn_time_step);
+    fixed dy = mulx(game->hero_vy, ttn_time_step);
+
+    game->real_hero_x += dx;
+    game->real_hero_y += dy;
+
+    game->hero_x = roundx(game->real_hero_x);
+    game->hero_y = roundx(game->real_hero_y);
 }
 
 
@@ -97,6 +108,11 @@ static bool check_pillar_collision(struct ttn_game *game, int pillar_column)
 
 static enum ttn_game_verdict analyze_collisions(struct ttn_game *game)
 {
+    if (game->hero_y < 0 || game->hero_y + ttn_sprite_size > ttn_height)
+    {
+        return TTN_GAME_VERDICT_COLLIDED;
+    }
+
     for (int i = 0; i < 4; i++)
     {
         if (check_pillar_collision(game, i))

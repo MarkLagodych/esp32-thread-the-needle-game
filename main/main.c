@@ -16,13 +16,11 @@
 static struct ttn_game game;
 
 static uint8_t const hero_sprite[] = {
-    0b1111'1111, 0b1100'1001, 0b1101'1011, 0b1100'1001,
-    0b1111'1111, 0b1000'0001, 0b1100'0011, 0b1111'1111,
+    0b11111111, 0b11001001, 0b11011011, 0b11001001, 0b11111111, 0b10000001, 0b11000011, 0b11111111,
 };
 
 static uint8_t const pillar_sprite[] = {
-    0b1111'1111, 0b1100'1001, 0b1101'1011, 0b1100'1001,
-    0b1111'1111, 0b1000'0001, 0b1100'0011, 0b1111'1111,
+    0b11111111, 0b10101011, 0b11010101, 0b10101011, 0b11010101, 0b10101011, 0b11010101, 0b11111111,
 };
 
 
@@ -83,6 +81,59 @@ static void draw_level(struct ttn_game const *game)
 }
 
 
+static void restore_pillars(
+    struct ttn_game const *game, int restore_x, int restore_y, int restore_size
+)
+{
+    for (int i = 0; i < 4; i++)
+    {
+        int pillar_x = ttn_pillar_columns[i] * ttn_sprite_size;
+        int hole_y = game->hole_positions[i] * ttn_sprite_size;
+
+        if (!rects_collide(
+                pillar_x,
+                0,
+                ttn_sprite_size,
+                ttn_height,
+                restore_x,
+                restore_y,
+                restore_size,
+                restore_size
+            ))
+        {
+            continue;
+        }
+
+        for (int y = 0; y < ttn_height; y += ttn_sprite_size)
+        {
+            if (y >= hole_y && y < hole_y + ttn_hole_size * ttn_sprite_size)
+            {
+                continue;
+            }
+
+            if (!rects_collide(
+                    pillar_x,
+                    y,
+                    ttn_sprite_size,
+                    ttn_sprite_size,
+                    restore_x,
+                    restore_y,
+                    restore_size,
+                    restore_size
+                ))
+            {
+                continue;
+            }
+
+            int offset_x = pillar_x - restore_x;
+            int offset_y = y - restore_y;
+
+            blit(restore_region, restore_size, pillar_sprite, offset_x, offset_y);
+        }
+    }
+}
+
+
 void app_main(void)
 {
     ttn_joystick_init();
@@ -108,7 +159,7 @@ void app_main(void)
         get_restore_region_info(&game, &restore_x, &restore_y, &restore_size);
 
         clear_restore_region();
-        // TODO restore obstacles in the region
+        restore_pillars(&game, restore_x, restore_y, restore_size);
 
         if (restore_size == 8)
         {

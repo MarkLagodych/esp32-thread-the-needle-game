@@ -41,6 +41,9 @@ struct ttn_game
     /** The Y coordinates of the holes, measured in sprites */
     int hole_positions[4];
 
+    fixed real_hero_x;
+    fixed real_hero_y;
+
     int hero_x;
     int hero_y;
 

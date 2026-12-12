@@ -1,72 +1,98 @@
-#include "freertos/FreeRTOS.h"
+#include "display.h"
+#include "joystick.h"
+#include "utils.h"
 
-#include <esp_adc/adc_oneshot.h>
+#include <freertos/FreeRTOS.h>
+
 #include <esp_log.h>
-#include <font8x8_basic.h>
 #include <freertos/task.h>
-#include <ssd1306.h>
 
-int16_t constexpr displayI2cSda = 21; // GPIO pins
-int16_t constexpr displayI2cScl = 22;
-int16_t constexpr displayI2cRst = 15;
-
-int constexpr displayWidth = 128;
-int constexpr displayHeight = 64;
 
 // static char const *const tag = "pong";
 
-adc_channel_t constexpr adcChannel = ADC_CHANNEL_3; // GPIO 39
-adc_unit_t constexpr adcUnit = ADC_UNIT_1;
-adc_bitwidth_t constexpr adcBitWidth = ADC_BITWIDTH_12;
-adc_atten_t constexpr adcAttenuation = ADC_ATTEN_DB_12;
+int constexpr hero_size = 8;
 
-int constexpr adcMax = (1 << adcBitWidth) - 1;
+static uint8_t const hero[hero_size] = {
+    0b1111'1111, 0b1100'1001, 0b1101'1011, 0b1100'1001,
+    0b1111'1111, 0b1000'0001, 0b1100'0011, 0b1111'1111,
+};
+
+
+/** Represents either an 8x8 or 16x16 bitmap. */
+static uint8_t restore_region[16 * 16 / 8] = {};
+
+static void clear_restore_region(void)
+{
+    memset(restore_region, 0, sizeof(restore_region));
+}
+
 
 void app_main(void)
 {
-    adc_oneshot_unit_handle_t adc;
+    pong_joystick_init();
+    pong_display_init();
 
-    ESP_ERROR_CHECK(adc_oneshot_new_unit(
-        &(adc_oneshot_unit_init_cfg_t) {
-            .unit_id = adcUnit,
-            .clk_src = ADC_RTC_CLK_SRC_DEFAULT,
-        },
-        &adc
-    ));
+    int constexpr hero_max_x = pong_display_width - hero_size;
+    int constexpr hero_max_y = pong_display_height - hero_size;
 
-    ESP_ERROR_CHECK(adc_oneshot_config_channel(
-        adc,
-        adcChannel,
-        &(adc_oneshot_chan_cfg_t) {
-            .atten = adcAttenuation,
-            .bitwidth = adcBitWidth,
-        }
-    ));
+    int x = pong_display_width / 2;
+    int y = 0;
+    int d = 1;
 
-    SSD1306_t display;
-    i2c_master_init(&display, displayI2cSda, displayI2cScl, displayI2cRst);
-    ssd1306_init(&display, displayWidth, displayHeight);
+    int old_x = x;
+    int old_y = y;
 
-    ssd1306_clear_screen(&display, false);
-    ssd1306_contrast(&display, 0xff);
-
-    int constexpr page = 1;
-    uint8_t const *const image = font8x8_basic_tr[1];
-    uint8_t const *const clearImage = font8x8_basic_tr[0];
-    int constexpr imageWidth = 8;
-    int constexpr maxX = displayWidth - imageWidth;
 
     for (;;)
     {
-        int adcValue;
-        ESP_ERROR_CHECK(adc_oneshot_read(adc, adcChannel, &adcValue));
+        int val = pong_joystick_read();
+        x = (hero_max_x * val) / PONG_JOYSTICK_MAX;
 
-        int x = (maxX * adcValue) / adcMax;
+        int new_y = y + d;
+        if (!(0 <= y && y < hero_max_y))
+        {
+            d = -d;
+            new_y = y + d;
+        }
+        y = new_y;
 
-        ssd1306_display_image(&display, page, x, image, imageWidth);
-        vTaskDelay(16 / portTICK_PERIOD_MS);
+        int restore_size = 8;
+        int restore_x = old_x;
+        int restore_y = old_y;
 
-        ssd1306_display_image(&display, page, x, clearImage, imageWidth);
+        if (pong_squares_collide(old_x, old_y, hero_size, x, y, hero_size))
+        {
+            restore_size = 16;
+
+            restore_x = pong_min(old_x, x);
+            restore_y = pong_min(old_y, y);
+
+            restore_x = pong_clamp(restore_x, 0, pong_display_width - restore_size);
+            restore_y = pong_clamp(restore_y, 0, pong_display_height - restore_size);
+        }
+
+        clear_restore_region();
+        // TODO restore obstacles in the region
+
+        if (restore_size == 8)
+        {
+            pong_display_bitmap8x8(restore_region, restore_x, restore_y);
+
+            pong_display_bitmap8x8(hero, x, y);
+        }
+        else
+        {
+            int hero_offset_x = x - restore_x;
+            int hero_offset_y = y - restore_y;
+            pong_blit(restore_region, restore_size, hero, hero_offset_x, hero_offset_y);
+
+            pong_display_bitmap16x16(restore_region, restore_x, restore_y);
+        }
+
+        old_x = x;
+        old_y = y;
+
+        vTaskDelay(32 / portTICK_PERIOD_MS);
     }
 
 

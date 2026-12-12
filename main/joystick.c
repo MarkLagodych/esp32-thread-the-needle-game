@@ -8,7 +8,7 @@
 
 adc_channel_t constexpr adc_channel = ADC_CHANNEL_3; // GPIO 39
 adc_unit_t constexpr adc_unit = ADC_UNIT_1;
-adc_bitwidth_t constexpr adc_bit_width = ADC_BITWIDTH_10;
+adc_bitwidth_t constexpr adc_bit_width = ADC_BITWIDTH_12;
 adc_atten_t constexpr adc_attenuation = ADC_ATTEN_DB_12;
 
 
@@ -39,6 +39,6 @@ fixed ttn_joystick_read(void)
     int adc_value;
     ESP_ERROR_CHECK(adc_oneshot_read(joystick_adc, adc_channel, &adc_value));
 
-    static_assert(adc_bit_width == fixed_fraction_bits);
-    return adc_value; // No conversion needed
+    static_assert(adc_bit_width - 2 == fixed_fraction_bits);
+    return adc_value >> 2;
 }

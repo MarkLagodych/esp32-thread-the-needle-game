@@ -11,7 +11,7 @@ adc_atten_t constexpr adc_attenuation = ADC_ATTEN_DB_12;
 
 static adc_oneshot_unit_handle_t joystick_adc;
 
-void pong_joystick_init(void)
+void ttn_joystick_init(void)
 {
     ESP_ERROR_CHECK(adc_oneshot_new_unit(
         &(adc_oneshot_unit_init_cfg_t) {
@@ -31,7 +31,7 @@ void pong_joystick_init(void)
     ));
 }
 
-int pong_joystick_read(void)
+int ttn_joystick_read(void)
 {
     int adc_value;
     ESP_ERROR_CHECK(adc_oneshot_read(joystick_adc, adc_channel, &adc_value));

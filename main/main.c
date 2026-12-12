@@ -8,7 +8,7 @@
 #include <freertos/task.h>
 
 
-// static char const *const tag = "pong";
+// static char const *const tag = "ttn";
 
 int constexpr hero_size = 8;
 
@@ -29,13 +29,13 @@ static void clear_restore_region(void)
 
 void app_main(void)
 {
-    pong_joystick_init();
-    pong_display_init();
+    ttn_joystick_init();
+    ttn_display_init();
 
-    int constexpr hero_max_x = pong_display_width - hero_size;
-    int constexpr hero_max_y = pong_display_height - hero_size;
+    int constexpr hero_max_x = ttn_display_width - hero_size;
+    int constexpr hero_max_y = ttn_display_height - hero_size;
 
-    int x = pong_display_width / 2;
+    int x = ttn_display_width / 2;
     int y = 0;
     int d = 1;
 
@@ -45,8 +45,8 @@ void app_main(void)
 
     for (;;)
     {
-        int val = pong_joystick_read();
-        x = (hero_max_x * val) / PONG_JOYSTICK_MAX;
+        int val = ttn_joystick_read();
+        x = (hero_max_x * val) / TTN_JOYSTICK_MAX;
 
         int new_y = y + d;
         if (!(0 <= y && y < hero_max_y))
@@ -60,15 +60,15 @@ void app_main(void)
         int restore_x = old_x;
         int restore_y = old_y;
 
-        if (pong_squares_collide(old_x, old_y, hero_size, x, y, hero_size))
+        if (ttn_squares_collide(old_x, old_y, hero_size, x, y, hero_size))
         {
             restore_size = 16;
 
-            restore_x = pong_min(old_x, x);
-            restore_y = pong_min(old_y, y);
+            restore_x = ttn_min(old_x, x);
+            restore_y = ttn_min(old_y, y);
 
-            restore_x = pong_clamp(restore_x, 0, pong_display_width - restore_size);
-            restore_y = pong_clamp(restore_y, 0, pong_display_height - restore_size);
+            restore_x = ttn_clamp(restore_x, 0, ttn_display_width - restore_size);
+            restore_y = ttn_clamp(restore_y, 0, ttn_display_height - restore_size);
         }
 
         clear_restore_region();
@@ -76,17 +76,17 @@ void app_main(void)
 
         if (restore_size == 8)
         {
-            pong_display_bitmap8x8(restore_region, restore_x, restore_y);
+            ttn_display_bitmap8x8(restore_region, restore_x, restore_y);
 
-            pong_display_bitmap8x8(hero, x, y);
+            ttn_display_bitmap8x8(hero, x, y);
         }
         else
         {
             int hero_offset_x = x - restore_x;
             int hero_offset_y = y - restore_y;
-            pong_blit(restore_region, restore_size, hero, hero_offset_x, hero_offset_y);
+            ttn_blit(restore_region, restore_size, hero, hero_offset_x, hero_offset_y);
 
-            pong_display_bitmap16x16(restore_region, restore_x, restore_y);
+            ttn_display_bitmap16x16(restore_region, restore_x, restore_y);
         }
 
         old_x = x;

@@ -3,9 +3,52 @@
 
 #include <stdint.h>
 
-int ttn_min(int a, int b);
-int ttn_max(int a, int b);
-int ttn_clamp(int value, int min, int max);
+
+/** 22.10 fixed-point number. */
+typedef int fixed;
+
+int constexpr fixed_one = 1 << 10;
+int constexpr fixed_whole_bits = 22;
+int constexpr fixed_fraction_bits = 10;
+
+static inline fixed itox(int x)
+{
+    return x << fixed_fraction_bits;
+}
+
+static inline fixed mkx(int whole, int fraction)
+{
+    return (whole << fixed_fraction_bits) | fraction;
+}
+
+static inline int floorx(fixed x)
+{
+    return x >> fixed_fraction_bits;
+}
+
+static inline int roundx(fixed x)
+{
+    return (x + (1 << (fixed_fraction_bits - 1))) >> fixed_fraction_bits;
+}
+
+static inline fixed mulx(fixed a, fixed b)
+{
+    return (a * b) >> fixed_fraction_bits;
+}
+
+
+static inline int ttn_min(int a, int b)
+{
+    return a < b ? a : b;
+}
+static inline int ttn_max(int a, int b)
+{
+    return a > b ? a : b;
+}
+static inline int ttn_clamp(int value, int min, int max)
+{
+    return value < min ? min : (value > max ? max : value);
+}
 
 /**
     Performs bit-block tranfser (blit) from `src` to `dst`.

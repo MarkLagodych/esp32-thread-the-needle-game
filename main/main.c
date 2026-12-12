@@ -45,8 +45,8 @@ void app_main(void)
 
     for (;;)
     {
-        int val = ttn_joystick_read();
-        x = (hero_max_x * val) / TTN_JOYSTICK_MAX;
+        fixed val = ttn_joystick_read();
+        x = floorx(mulx(itox(hero_max_x), val));
 
         int new_y = y + d;
         if (!(0 <= y && y < hero_max_y))
@@ -92,7 +92,7 @@ void app_main(void)
         old_x = x;
         old_y = y;
 
-        vTaskDelay(32 / portTICK_PERIOD_MS);
+        vTaskDelay(16 / portTICK_PERIOD_MS);
     }
 
 

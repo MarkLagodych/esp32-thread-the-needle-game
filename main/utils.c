@@ -1,25 +1,5 @@
 #include "utils.h"
 
-int ttn_min(int a, int b)
-{
-    return a < b ? a : b;
-}
-
-int ttn_max(int a, int b)
-{
-    return a > b ? a : b;
-}
-
-int ttn_clamp(int value, int min, int max)
-{
-    if (value < min)
-        return min;
-
-    if (value > max)
-        return max;
-
-    return value;
-}
 
 bool ttn_rects_collide(int x0, int y0, int w0, int h0, int x1, int y1, int w1, int h1)
 {
@@ -30,6 +10,7 @@ bool ttn_squares_collide(int x0, int y0, int size0, int x1, int y1, int size1)
 {
     return !(x0 + size0 <= x1 || x1 + size1 <= x0 || y0 + size0 <= y1 || y1 + size1 <= y0);
 }
+
 
 static int rshift(int x, int offset)
 {

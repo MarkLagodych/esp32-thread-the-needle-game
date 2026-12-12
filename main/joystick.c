@@ -1,11 +1,14 @@
 #include "joystick.h"
 
+#include "hal/adc_types.h"
+#include "utils.h"
+
 #include <esp_adc/adc_oneshot.h>
 
 
 adc_channel_t constexpr adc_channel = ADC_CHANNEL_3; // GPIO 39
 adc_unit_t constexpr adc_unit = ADC_UNIT_1;
-adc_bitwidth_t constexpr adc_bit_width = ADC_BITWIDTH_12;
+adc_bitwidth_t constexpr adc_bit_width = ADC_BITWIDTH_10;
 adc_atten_t constexpr adc_attenuation = ADC_ATTEN_DB_12;
 
 
@@ -31,10 +34,11 @@ void ttn_joystick_init(void)
     ));
 }
 
-int ttn_joystick_read(void)
+fixed ttn_joystick_read(void)
 {
     int adc_value;
     ESP_ERROR_CHECK(adc_oneshot_read(joystick_adc, adc_channel, &adc_value));
 
-    return adc_value;
+    static_assert(adc_bit_width == fixed_fraction_bits);
+    return adc_value; // No conversion needed
 }

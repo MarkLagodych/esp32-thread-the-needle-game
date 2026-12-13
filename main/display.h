@@ -18,5 +18,9 @@ void ttn_display_bitmap8x8_inverted(uint8_t const *bitmap, int x, int y, bool in
 /** Pixels go left-to-right, top-to-bottom. Each row takes two consecutive octets. */
 void ttn_display_bitmap16x16(uint8_t const *bitmap, int x, int y);
 
+void ttn_display_text(char const *text, int line, int col);
+
+void ttn_display_fadeout(void);
+
 
 #endif

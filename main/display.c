@@ -1,6 +1,8 @@
 #include "display.h"
 
+#include <font8x8_basic.h>
 #include <ssd1306.h>
+#include <string.h>
 
 
 int constexpr width = 128;
@@ -42,4 +44,28 @@ void ttn_display_bitmap8x8_inverted(uint8_t const *bitmap, int x, int y, bool in
 void ttn_display_bitmap16x16(uint8_t const *bitmap, int x, int y)
 {
     ssd1306_bitmaps(&display, x, y, bitmap, 16, 16, false);
+}
+
+void ttn_display_text(char const *text, int line, int col)
+{
+    size_t len = strlen(text);
+
+    int x = col * 8;
+    for (size_t i = 0; i < len; i++)
+    {
+        int c = text[i];
+        if (c < 32 || c > 127)
+            c = '?';
+
+        ssd1306_display_image(&display, line, x, font8x8_basic_tr[c], 8);
+
+        x += 8;
+        if (x >= width)
+            break;
+    }
+}
+
+void ttn_display_fadeout(void)
+{
+    ssd1306_fadeout(&display);
 }

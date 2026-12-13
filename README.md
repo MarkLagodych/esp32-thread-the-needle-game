@@ -1,8 +1,14 @@
 # Thread The Needle Game for ESP32
 
-This is a game where you need to pass through holes in walls.
+This is a game where you need to carefully fly the hero through the level without touching
+the pillars.
 
-<!-- TODO demo image/video -->
+![logo](./docs/logo.jpg)
+![gameplay](./docs/gameplay.jpg)
+![game-over](./docs/game-over.jpg)
+![setup](./docs/setup.jpg)
+
+Also, [watch the demo](https://youtu.be/l6d6p6Wm1m8).
 
 ## Hardware
 

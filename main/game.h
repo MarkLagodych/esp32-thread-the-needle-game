@@ -14,8 +14,10 @@ int constexpr ttn_height = 64;
 /** The frame step in seconds */
 fixed constexpr ttn_time_step = FIXED(0, 16); // 0.016 s
 
+int constexpr ttn_pillar_count = 4;
+
 /** The X coordinates of the pillars, measured in sprites */
-int constexpr ttn_pillar_columns[4] = { 3, 7, 11, 15 };
+int constexpr ttn_pillar_columns[ttn_pillar_count] = { 3, 7, 11, 15 };
 
 /** The Y height of each hole, measured in sprites */
 int constexpr ttn_hole_size = 2;
@@ -39,7 +41,7 @@ enum ttn_game_verdict
 struct ttn_game
 {
     /** The Y coordinates of the holes, measured in sprites */
-    int hole_positions[4];
+    int hole_positions[ttn_pillar_count];
 
     fixed real_hero_x;
     fixed real_hero_y;
@@ -52,6 +54,9 @@ struct ttn_game
 
     fixed hero_vx;
     fixed hero_vy;
+
+    int target_x;
+    int target_y;
 };
 
 void ttn_game_init(struct ttn_game *game);

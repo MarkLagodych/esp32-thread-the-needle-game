@@ -36,7 +36,13 @@ void ttn_game_init(struct ttn_game *game)
 
         .hero_vx = vx,
         .hero_vy = 0,
+
+        .target_x = ttn_pillar_columns[3] * ttn_sprite_size,
     };
+
+    int last_hole_y = game->hole_positions[3] * ttn_sprite_size;
+    int last_hole_center = last_hole_y + ttn_hole_size * ttn_sprite_size / 2;
+    game->target_y = last_hole_center - ttn_sprite_size / 2;
 }
 
 
@@ -97,7 +103,7 @@ static enum ttn_game_verdict analyze_collisions(struct ttn_game *game)
         return TTN_GAME_VERDICT_COLLIDED;
     }
 
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < ttn_pillar_count; i++)
     {
         if (check_pillar_collision(game, i))
         {
@@ -105,10 +111,14 @@ static enum ttn_game_verdict analyze_collisions(struct ttn_game *game)
         }
     }
 
-    // The hero doesn't have to go all the way through the last pillar's hole.
-    // It is enough to just barely go inside.
-    int last_pillar_x = ttn_pillar_columns[3] * ttn_sprite_size;
-    if (game->hero_x + ttn_sprite_size > last_pillar_x)
+    if (squares_collide(
+            game->hero_x,
+            game->hero_y,
+            ttn_sprite_size,
+            game->target_x,
+            game->target_y,
+            ttn_sprite_size
+        ))
     {
         return TTN_GAME_VERDICT_COMPLETED;
     }

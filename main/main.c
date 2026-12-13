@@ -19,6 +19,10 @@ static uint8_t const hero_sprite[] = {
     0b11111111, 0b11001001, 0b11011011, 0b11001001, 0b11111111, 0b10000001, 0b11000011, 0b11111111,
 };
 
+static uint8_t const target_sprite[] = {
+    0b00000000, 0b00001000, 0b00001100, 0b11111110, 0b11111111, 0b11111110, 0b00001100, 0b00001000,
+};
+
 static uint8_t const pillar_sprite[] = {
     0b11111111, 0b10101011, 0b11010101, 0b10101011, 0b11010101, 0b10101011, 0b11010101, 0b11111111,
 };
@@ -30,6 +34,17 @@ static uint8_t restore_region[16 * 16 / 8] = {};
 static void clear_restore_region(void)
 {
     memset(restore_region, 0, sizeof(restore_region));
+}
+
+
+static void blink_sprite(uint8_t const *sprite, int x, int y)
+{
+    for (int i = 0; i < 10; i++)
+    {
+        bool invert = (i % 2 == 0);
+        ttn_display_bitmap8x8_inverted(sprite, x, y, invert);
+        vTaskDelay(150 / portTICK_PERIOD_MS);
+    }
 }
 
 
@@ -63,7 +78,7 @@ static void draw_level(struct ttn_game const *game)
 {
     ttn_display_clear();
 
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < ttn_pillar_count; i++)
     {
         int pillar_x = ttn_pillar_columns[i] * ttn_sprite_size;
         int hole_y = game->hole_positions[i] * ttn_sprite_size;
@@ -78,28 +93,31 @@ static void draw_level(struct ttn_game const *game)
             ttn_display_bitmap8x8(pillar_sprite, pillar_x, y);
         }
     }
+
+    ttn_display_bitmap8x8(target_sprite, game->target_x, game->target_y);
 }
 
 
-static void restore_pillars(
+static void restore_environment(
     struct ttn_game const *game, int restore_x, int restore_y, int restore_size
 )
 {
-    for (int i = 0; i < 4; i++)
+    if (squares_collide(
+            restore_x, restore_y, restore_size, game->target_x, game->target_y, ttn_sprite_size
+        ))
+    {
+        int offset_x = game->target_x - restore_x;
+        int offset_y = game->target_y - restore_y;
+
+        blit(restore_region, restore_size, target_sprite, offset_x, offset_y);
+    }
+
+    for (int i = 0; i < ttn_pillar_count; i++)
     {
         int pillar_x = ttn_pillar_columns[i] * ttn_sprite_size;
         int hole_y = game->hole_positions[i] * ttn_sprite_size;
 
-        if (!rects_collide(
-                pillar_x,
-                0,
-                ttn_sprite_size,
-                ttn_height,
-                restore_x,
-                restore_y,
-                restore_size,
-                restore_size
-            ))
+        if (pillar_x + ttn_sprite_size <= restore_x || pillar_x >= restore_x + restore_size)
         {
             continue;
         }
@@ -144,6 +162,8 @@ void app_main(void)
 
     draw_level(&game);
 
+    vTaskDelay(300 / portTICK_PERIOD_MS);
+
     for (;;)
     {
         fixed val = ttn_joystick_read();
@@ -152,6 +172,7 @@ void app_main(void)
 
         if (verdict == TTN_GAME_VERDICT_COMPLETED)
         {
+            blink_sprite(target_sprite, game.target_x, game.target_y);
             break;
         }
 
@@ -159,7 +180,7 @@ void app_main(void)
         get_restore_region_info(&game, &restore_x, &restore_y, &restore_size);
 
         clear_restore_region();
-        restore_pillars(&game, restore_x, restore_y, restore_size);
+        restore_environment(&game, restore_x, restore_y, restore_size);
 
         if (restore_size == 8)
         {
@@ -176,18 +197,12 @@ void app_main(void)
             ttn_display_bitmap16x16(restore_region, restore_x, restore_y);
         }
 
-        fixed frame_delay_ms = mulx(ttn_time_step, FIXED(1000, 0));
-        vTaskDelay(roundx(frame_delay_ms) / portTICK_PERIOD_MS);
+        int frame_delay_ms = roundx(1000 * ttn_time_step);
+        vTaskDelay(frame_delay_ms / portTICK_PERIOD_MS);
 
         if (verdict == TTN_GAME_VERDICT_COLLIDED)
         {
-            for (int i = 0; i < 10; i++)
-            {
-                bool invert = (i % 2 == 0);
-                ttn_display_bitmap8x8_inverted(hero_sprite, game.hero_x, game.hero_y, invert);
-                vTaskDelay(150 / portTICK_PERIOD_MS);
-            }
-
+            blink_sprite(hero_sprite, game.hero_x, game.hero_y);
             break;
         }
     }

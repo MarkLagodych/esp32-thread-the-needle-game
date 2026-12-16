@@ -11,7 +11,7 @@ int constexpr height = 64;
 // GPIO pins
 int16_t constexpr sda_pin = 21;
 int16_t constexpr scl_pin = 22;
-int16_t constexpr rst_pin = 15;
+int16_t constexpr rst_pin = -1; // Not connected
 
 
 static SSD1306_t display;

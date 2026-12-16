@@ -1,3 +1,16 @@
+/*
+Runs the game loop and draws the graphics on the display.
+
+Implements a drawing optimization to minimize screen updates by only redrawing
+the parts of the screen that have changed since the last frame.
+The previous position of the moving hero is restored (the pillars and the target are redrawn)
+and the hero is drawn at the new position.
+
+If the old and the new positions intersect, in order to avoid blinking artifacts,
+the region is expanded to 16x16 pixels to fit both positions and the hero is drawn inside
+the restore region.
+*/
+
 #include "display.h"
 #include "game.h"
 #include "joystick.h"
@@ -88,6 +101,7 @@ static void draw_level(struct ttn_game const *game)
 }
 
 
+/** Draws the pillars and the target in the restore region. */
 static void restore_environment(
     struct ttn_game const *game,
     uint8_t *restore_region,

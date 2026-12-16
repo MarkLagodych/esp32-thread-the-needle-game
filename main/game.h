@@ -43,18 +43,23 @@ struct ttn_game
     /** The Y coordinates of the holes, measured in sprites */
     int hole_positions[ttn_pillar_count];
 
+    // The internal real hero position used in math
     fixed real_hero_x;
     fixed real_hero_y;
 
+    // The hero display position, measured in pixels
     int hero_x;
     int hero_y;
 
+    // Hero display position in the previous frame
     int old_hero_x;
     int old_hero_y;
 
+    // Hero velocity
     fixed hero_vx;
     fixed hero_vy;
 
+    // The position of the target -- the portal that leads to the next level
     int target_x;
     int target_y;
 };

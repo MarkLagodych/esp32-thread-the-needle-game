@@ -11,14 +11,16 @@ bool squares_collide(int x0, int y0, int size0, int x1, int y1, int size1)
     return !(x0 + size0 <= x1 || x1 + size1 <= x0 || y0 + size0 <= y1 || y1 + size1 <= y0);
 }
 
-
+/** Right-shifts a value by the specified offset which can be negative. */
 static int rshift(int x, int offset)
 {
     return (offset >= 0) ? (x >> offset) : (x << -offset);
 }
 
+/** Source rectangle size. */
 int constexpr src_size = 8;
 
+/** Blits 8x8 `src` to 8x8 `dst`. */
 static void blit_8x8(uint8_t *dst, uint8_t const *src, int x_offset, int y_offset)
 {
     int constexpr dst_size = 8;
@@ -37,6 +39,7 @@ static void blit_8x8(uint8_t *dst, uint8_t const *src, int x_offset, int y_offse
     }
 }
 
+/** Blits 8x8 `src` to 16x16 `dst`. */
 static void blit_16x16(uint8_t *dst, uint8_t const *src, int x_offset, int y_offset)
 {
     int constexpr dst_size = 16;
